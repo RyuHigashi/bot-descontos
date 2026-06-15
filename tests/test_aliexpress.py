@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from aliexpress import extract_product_id, build_product_url, build_cart_url, SOURCE_MOEDAS, SOURCE_SUPER, SOURCE_RELAMPAGO
+from aliexpress import extract_product_id, build_product_url, build_cart_url, generate_affiliate_link, SOURCE_MOEDAS, SOURCE_SUPER, SOURCE_RELAMPAGO
 
 def test_extrai_id_de_url_item():
     url = "https://pt.aliexpress.com/item/1005007058480412.html"
@@ -42,3 +42,64 @@ def test_build_cart_url_preserva_params_originais():
     cart_url = "https://www.aliexpress.com/p/trade/confirm.html?availableProductShopcartIds=81025630780072"
     result = build_cart_url(cart_url, SOURCE_MOEDAS)
     assert "availableProductShopcartIds" in result
+
+@patch("aliexpress.requests.post")
+def test_generate_affiliate_link_retorna_link(mock_post):
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "aliexpress_affiliate_link_generate_response": {
+            "resp_result": {
+                "resp_code": 200,
+                "resp_msg": "succeed",
+                "result": {
+                    "promotion_links": {
+                        "promotion_link": [
+                            {"promotion_link": "https://s.click.aliexpress.com/e/_test123"}
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    mock_post.return_value = mock_response
+    result = generate_affiliate_link("https://pt.aliexpress.com/i/123.html?sourceType=620")
+    assert result == "https://s.click.aliexpress.com/e/_test123"
+
+@patch("aliexpress.requests.post")
+def test_generate_affiliate_link_lanca_excecao_em_erro(mock_post):
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "aliexpress_affiliate_link_generate_response": {
+            "resp_result": {
+                "resp_code": 500,
+                "resp_msg": "internal error"
+            }
+        }
+    }
+    mock_post.return_value = mock_response
+    with pytest.raises(Exception):
+        generate_affiliate_link("https://pt.aliexpress.com/i/123.html?sourceType=620")
+
+@patch("aliexpress.requests.post")
+def test_generate_affiliate_link_usa_promotion_link_type(mock_post):
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "aliexpress_affiliate_link_generate_response": {
+            "resp_result": {
+                "resp_code": 200,
+                "resp_msg": "succeed",
+                "result": {
+                    "promotion_links": {
+                        "promotion_link": [
+                            {"promotion_link": "https://s.click.aliexpress.com/e/_short"}
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    mock_post.return_value = mock_response
+    result = generate_affiliate_link("https://pt.aliexpress.com/i/123.html?sourceType=561", promotion_link_type=2)
+    assert result == "https://s.click.aliexpress.com/e/_short"
+    call_data = mock_post.call_args
+    assert call_data.kwargs["params"]["promotion_link_type"] == "2"
