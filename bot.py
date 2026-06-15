@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from aliexpress import (
     extract_product_id,
     build_product_url,
+    build_cart_url,
     generate_affiliate_link,
     SOURCE_MOEDAS,
     SOURCE_SUPER,
@@ -178,6 +179,34 @@ async def relampago(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             f"⚡️⚡️ Olá, {name}!\n\n"
             f"Seu link de Oferta Relâmpago foi gerado:\n"
             f"👉 {link}"
+        )
+    except Exception:
+        await update.message.reply_text(
+            "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
+        )
+
+
+async def carrinho(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    name = _username(update)
+    url = _get_link_arg(context)
+    if not url:
+        await update.message.reply_text(
+            f"Opa, {name}! 😅 Você esqueceu de enviar o link.\n\n"
+            "Tenta assim:\n/carrinho https://www.aliexpress.com/p/trade/confirm.html?..."
+        )
+        return
+
+    try:
+        link1 = generate_affiliate_link(build_cart_url(url, SOURCE_MOEDAS), promotion_link_type=2)
+        link2 = generate_affiliate_link(build_cart_url(url, SOURCE_SUPER), promotion_link_type=2)
+        link3 = generate_affiliate_link(build_cart_url(url, SOURCE_RELAMPAGO), promotion_link_type=2)
+        await update.message.reply_text(
+            f"🔗💰 Olá, {name}!\n\n"
+            "Links com desconto de Moedas no carrinho gerados:\n\n"
+            f"Link 1 - {link1}\n"
+            f"Link 2 - {link2}\n"
+            f"Link 3 - {link3}\n\n"
+            "💡 Verifique qual link ficou mais barato antes de finalizar a compra!"
         )
     except Exception:
         await update.message.reply_text(
