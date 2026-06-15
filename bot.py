@@ -2,6 +2,14 @@ import os
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 from dotenv import load_dotenv
+from aliexpress import (
+    extract_product_id,
+    build_product_url,
+    generate_affiliate_link,
+    SOURCE_MOEDAS,
+    SOURCE_SUPER,
+    SOURCE_RELAMPAGO,
+)
 
 load_dotenv()
 
@@ -74,3 +82,104 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     else:
         text = HELP_TEXT
     await update.message.reply_text(text)
+
+
+def _get_link_arg(context) -> str | None:
+    return context.args[0] if context.args else None
+
+
+async def moedas(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    name = _username(update)
+    url = _get_link_arg(context)
+    if not url:
+        await update.message.reply_text(
+            f"Opa, {name}! 😅 Você esqueceu de enviar o link.\n\n"
+            "Tenta assim:\n/moedas https://pt.aliexpress.com/item/..."
+        )
+        return
+
+    product_id = extract_product_id(url)
+    if not product_id:
+        await update.message.reply_text(
+            "Hmm, não consegui reconhecer esse link. 🤔\n\n"
+            "Certifique-se de enviar um link válido do AliExpress e tente novamente!"
+        )
+        return
+
+    try:
+        link = generate_affiliate_link(build_product_url(product_id, SOURCE_MOEDAS))
+        await update.message.reply_text(
+            f"🪙 Olá, {name}!\n\n"
+            f"Seu link com desconto máximo em Moedas foi gerado:\n"
+            f"👉 {link}\n\n"
+            "💡 As Moedas podem dar até 24% de desconto no produto!"
+        )
+    except Exception:
+        await update.message.reply_text(
+            "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
+        )
+
+
+async def super_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    name = _username(update)
+    url = _get_link_arg(context)
+    if not url:
+        await update.message.reply_text(
+            f"Opa, {name}! 😅 Você esqueceu de enviar o link.\n\n"
+            "Tenta assim:\n/super https://pt.aliexpress.com/item/..."
+        )
+        return
+
+    product_id = extract_product_id(url)
+    if not product_id:
+        await update.message.reply_text(
+            "Hmm, não consegui reconhecer esse link. 🤔\n\n"
+            "Certifique-se de enviar um link válido do AliExpress e tente novamente!"
+        )
+        return
+
+    try:
+        link = generate_affiliate_link(build_product_url(product_id, SOURCE_SUPER))
+        await update.message.reply_text(
+            f"⭐️ Olá, {name}!\n\n"
+            f"Seu link de Super Oferta foi gerado:\n"
+            f"👉 {link}"
+        )
+    except Exception:
+        await update.message.reply_text(
+            "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
+        )
+
+
+async def relampago(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    name = _username(update)
+    url = _get_link_arg(context)
+    if not url:
+        await update.message.reply_text(
+            f"Opa, {name}! 😅 Você esqueceu de enviar o link.\n\n"
+            "Tenta assim:\n/relampago https://pt.aliexpress.com/item/..."
+        )
+        return
+
+    product_id = extract_product_id(url)
+    if not product_id:
+        await update.message.reply_text(
+            "Hmm, não consegui reconhecer esse link. 🤔\n\n"
+            "Certifique-se de enviar um link válido do AliExpress e tente novamente!"
+        )
+        return
+
+    try:
+        link = generate_affiliate_link(
+            build_product_url(product_id, SOURCE_RELAMPAGO),
+            promotion_link_type=2,
+        )
+        await update.message.reply_text(
+            f"⚡️⚡️ Olá, {name}!\n\n"
+            f"Seu link de Oferta Relâmpago foi gerado:\n"
+            f"👉 {link}"
+        )
+    except Exception:
+        await update.message.reply_text(
+            "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
+        )
