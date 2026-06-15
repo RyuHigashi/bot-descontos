@@ -212,3 +212,57 @@ async def carrinho(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text(
             "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
         )
+
+
+async def promo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    name = _username(update)
+    url = _get_link_arg(context)
+    if not url:
+        await update.message.reply_text(
+            f"Opa, {name}! 😅 Você esqueceu de enviar o link.\n\n"
+            "Tenta assim:\n/promo https://pt.aliexpress.com/item/..."
+        )
+        return
+
+    product_id = extract_product_id(url)
+    if not product_id:
+        await update.message.reply_text(
+            "Hmm, não consegui reconhecer esse link. 🤔\n\n"
+            "Certifique-se de enviar um link válido do AliExpress e tente novamente!"
+        )
+        return
+
+    try:
+        link_moedas = generate_affiliate_link(build_product_url(product_id, SOURCE_MOEDAS))
+        link_super = generate_affiliate_link(build_product_url(product_id, SOURCE_SUPER))
+        link_relampago = generate_affiliate_link(
+            build_product_url(product_id, SOURCE_RELAMPAGO),
+            promotion_link_type=2,
+        )
+        await update.message.reply_text(
+            f"🎁 Olá, {name}!\n\n"
+            "Todos os seus links de desconto foram gerados:\n\n"
+            f"🪙 Moedas: {link_moedas}\n"
+            f"⭐️ Super: {link_super}\n"
+            f"⚡️ Relâmpago: {link_relampago}"
+        )
+    except Exception:
+        await update.message.reply_text(
+            "Ih, algo deu errado por aqui. 😬\n\nTenta de novo em alguns instantes!"
+        )
+
+
+def main() -> None:
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("moedas", moedas))
+    app.add_handler(CommandHandler("super", super_command))
+    app.add_handler(CommandHandler("relampago", relampago))
+    app.add_handler(CommandHandler("carrinho", carrinho))
+    app.add_handler(CommandHandler("promo", promo))
+    app.run_polling()
+
+
+if __name__ == "__main__":
+    main()
