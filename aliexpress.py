@@ -1,5 +1,6 @@
 import re
 import hashlib
+import hmac
 import time
 import json
 from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
@@ -40,8 +41,8 @@ def build_cart_url(cart_url: str, source_type: int) -> str:
 
 def _sign(params: dict, secret: str) -> str:
     sorted_params = sorted(params.items())
-    sign_str = secret + "".join(f"{k}{v}" for k, v in sorted_params) + secret
-    return hashlib.sha256(sign_str.encode("utf-8")).hexdigest().upper()
+    sign_str = "".join(f"{k}{v}" for k, v in sorted_params)
+    return hmac.new(secret.encode("utf-8"), sign_str.encode("utf-8"), hashlib.sha256).hexdigest().upper()
 
 
 def generate_affiliate_link(url: str, promotion_link_type: int = 0) -> str:
@@ -56,12 +57,14 @@ def generate_affiliate_link(url: str, promotion_link_type: int = 0) -> str:
     }
     params["sign"] = _sign(params, APP_SECRET)
 
-    response = requests.post(API_ENDPOINT, params=params)
+    response = requests.post(API_ENDPOINT, data=params)
     data = response.json()
 
     resp = data["aliexpress_affiliate_link_generate_response"]["resp_result"]
     if resp["resp_code"] != 200:
         raise Exception(f"API error: {resp.get('resp_msg', 'unknown')}")
 
-    links = resp["result"]["promotion_links"]["promotion_link"]
-    return links[0]["promotion_link"]
+    link_entry = resp["result"]["promotion_links"]["promotion_link"][0]
+    if "promotion_link" not in link_entry:
+        raise Exception(link_entry.get("message", "link não disponível"))
+    return link_entry["promotion_link"]

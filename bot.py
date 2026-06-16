@@ -11,6 +11,7 @@ from aliexpress import (
     SOURCE_SUPER,
     SOURCE_RELAMPAGO,
 )
+from discord_log import log_link
 
 load_dotenv()
 
@@ -109,6 +110,7 @@ async def moedas(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     try:
         link = generate_affiliate_link(build_product_url(product_id, SOURCE_MOEDAS))
+        log_link("moedas", name, url, [link])
         await update.message.reply_text(
             f"🪙 Olá, {name}!\n\n"
             f"Seu link com desconto máximo em Moedas foi gerado:\n"
@@ -141,6 +143,7 @@ async def super_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
     try:
         link = generate_affiliate_link(build_product_url(product_id, SOURCE_SUPER))
+        log_link("super", name, url, [link])
         await update.message.reply_text(
             f"⭐️ Olá, {name}!\n\n"
             f"Seu link de Super Oferta foi gerado:\n"
@@ -175,6 +178,7 @@ async def relampago(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             build_product_url(product_id, SOURCE_RELAMPAGO),
             promotion_link_type=2,
         )
+        log_link("relampago", name, url, [link])
         await update.message.reply_text(
             f"⚡️⚡️ Olá, {name}!\n\n"
             f"Seu link de Oferta Relâmpago foi gerado:\n"
@@ -200,6 +204,7 @@ async def carrinho(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         link1 = generate_affiliate_link(build_cart_url(url, SOURCE_MOEDAS), promotion_link_type=2)
         link2 = generate_affiliate_link(build_cart_url(url, SOURCE_SUPER), promotion_link_type=2)
         link3 = generate_affiliate_link(build_cart_url(url, SOURCE_RELAMPAGO), promotion_link_type=2)
+        log_link("carrinho", name, url, [link1, link2, link3])
         await update.message.reply_text(
             f"🔗💰 Olá, {name}!\n\n"
             "Links com desconto de Moedas no carrinho gerados:\n\n"
@@ -239,6 +244,7 @@ async def promo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             build_product_url(product_id, SOURCE_RELAMPAGO),
             promotion_link_type=2,
         )
+        log_link("promo", name, url, [link_moedas, link_super, link_relampago])
         await update.message.reply_text(
             f"🎁 Olá, {name}!\n\n"
             "Todos os seus links de desconto foram gerados:\n\n"
