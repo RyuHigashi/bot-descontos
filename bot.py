@@ -90,7 +90,15 @@ def _get_link_arg(context) -> str | None:
     return context.args[0] if context.args else None
 
 
+async def _delete_user_message(update: Update) -> None:
+    try:
+        await update.message.delete()
+    except Exception:
+        pass
+
+
 async def moedas(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _delete_user_message(update)
     name = _username(update)
     url = _get_link_arg(context)
     if not url:
@@ -124,6 +132,7 @@ async def moedas(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def super_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _delete_user_message(update)
     name = _username(update)
     url = _get_link_arg(context)
     if not url:
@@ -156,6 +165,7 @@ async def super_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def relampago(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _delete_user_message(update)
     name = _username(update)
     url = _get_link_arg(context)
     if not url:
@@ -191,6 +201,7 @@ async def relampago(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def carrinho(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _delete_user_message(update)
     name = _username(update)
     url = _get_link_arg(context)
     if not url:
@@ -220,6 +231,7 @@ async def carrinho(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def promo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _delete_user_message(update)
     name = _username(update)
     url = _get_link_arg(context)
     if not url:
